@@ -1,0 +1,68 @@
+namespace JpegViewer
+{
+    /**
+     * Loads a JPEG with Am.Imaging.Jpeg.JpegLoader and shows it in an
+     * am-uix window.
+     *
+     * Pass a filename on the command line, or drop a file named
+     * "image.jpg" next to the executable and run it with no arguments.
+     */
+    class Program {
+        import Am.Lang
+        import Am.Uix
+        import Am.IO
+        import Am.Imaging
+        import Am.Imaging.Jpeg
+
+        static fun main(args: String[]) {
+            var filename = "image.jpg"
+            if (args.length() > 0) {
+                filename = args[0]
+            }
+
+            var imageFile = new File(filename)
+            if (!imageFile.exists()) {
+                ("Cannot find " + filename).println()
+                "Usage: JpegViewer [file.jpg]   (defaults to image.jpg)".println()
+                return
+            }
+
+            ("Decoding " + filename + " ...").println()
+            var image = JpegLoader.load(imageFile)
+
+            var imgW = image.getWidth()
+            var imgH = image.getHeight()
+            "Decoded ${imgW.toString()}x${imgH.toString()} pixels".println()
+
+            // Size the window to the image, but keep it inside something
+            // that fits a plain PAL/NTSC Workbench screen.
+            var winW = imgW
+            var winH = imgH
+            if (winW > 620US) { winW = 620US }
+            if (winH > 400US) { winH = 400US }
+
+            var window = Window.openWindow(20S, 20S, winW, winH, null, null)
+            window.setTitle(filename)
+            window.setScreenTitle("AmLang JPEG Viewer")
+
+            // Bitmap.fromImage needs the window: it takes the screen's
+            // bitmap as a friend bitmap so AllocBitMap hands back a
+            // chunky (CyberGraphX) bitmap in the display's own format.
+            var bitmap = Bitmap.fromImage(image, window)
+
+            var bitmapView = new BitmapView(bitmap)
+            // Shrink oversized photos into the window rather than
+            // showing the top-left corner of a 4000px image.
+            bitmapView.scaleToFit = true
+            bitmapView.maintainAspectRatio = true
+
+            window.setRootView(bitmapView)
+            window.layout()
+            window.requestRepaint()
+
+            while (window.isOpen()) {
+                window.handleInput()
+            }
+        }
+    }
+}

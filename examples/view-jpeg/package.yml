@@ -1,0 +1,80 @@
+id: jpeg-viewer
+version: 1.0.0
+type: application
+# Dependencies are declared the way a published app would declare them.
+# For development the Makefile passes `-lpp ../../..`, which resolves every
+# id from the sibling checkouts in the AmLang workspace instead of cloning.
+dependencies:
+  - id: am-lang-core
+    realm: github
+    type: git-repo
+    tag: latest
+    url: https://github.com/anderskjeldsen/am-lang-core.git
+  - id: am-imaging
+    realm: github
+    type: git-repo
+    tag: latest
+    url: https://github.com/anderskjeldsen/am-imaging.git
+  - id: am-uix
+    realm: github
+    type: git-repo
+    tag: latest
+    url: https://github.com/anderskjeldsen/am-uix.git
+  - id: am-jpeg
+    realm: github
+    type: git-repo
+    tag: latest
+    url: https://github.com/anderskjeldsen/am-imaging-jpeg.git
+platforms:
+  - id: libc
+    abstract: true
+  - id: amigaos
+    extends: libc
+    gccCommand: m68k-amigaos-gcc -O3
+    asmCommand: vasmm68k_mot
+    linkerCommand: m68k-amigaos-gcc
+    additionalHeaders:
+    additionalAsmSources:
+    additionalCSources:
+    additionalIncludePaths:
+    gccAdditionalOptions:
+      - -noixemul
+    gccAdditionalLibraries:
+    additionalLinkerFlags:
+      - -noixemul
+  - id: morphos-ppc
+    extends: libc
+    gccCommand: ppc-morphos-gcc -O3
+    additionalHeaders:
+    additionalAsmSources:
+    additionalCSources:
+    additionalIncludePaths:
+    gccAdditionalOptions:
+      - -noixemul
+  # Dev-host build: am-uix's SDL2 backend, so the viewer can be run and
+  # looked at on a Mac before cross-compiling. Needs
+  # `brew install sdl2 sdl2_ttf`. The SDL/AppKit link flags come from
+  # am-uix's own macos-arm platform - repeating them here only makes the
+  # linker warn about duplicates.
+  - id: macos-arm
+    extends: libc
+    gccCommand: gcc -O2
+    gccAdditionalOptions:
+      - -DAM_UI_LINUX_SDL_TTF
+      - -I/opt/homebrew/include
+buildTargets:
+  - id: amigaos_docker
+    platform: amigaos
+    features: ["floatingPoint"]
+    dockerBuild:
+      image: amiga-gcc:latest
+      buildPath: /host
+  - id: morphos-ppc_docker
+    platform: morphos-ppc
+    features: ["floatingPoint"]
+    dockerBuild:
+      image: amigadev/crosstools:ppc-morphos
+      buildPath: /work
+  - id: macos-arm
+    platform: macos-arm
+    features: ["floatingPoint"]

@@ -1,0 +1,41 @@
+namespace Am.Imaging.Jpeg {
+
+    /**
+     * Loads JPEG images into an Am.Imaging.Image.
+     *
+     * Unlike am-imaging-png, which wraps libpng, this package carries its
+     * own decoder: libjpeg is not available on amiga-gcc, MorphOS,
+     * AROS or devkitPPC, so wrapping it would mean the library only
+     * worked on the hosted platforms.
+     *
+     * Decoded images are always PixelFormat.ARGB - JPEG has no palette,
+     * and grayscale is expanded to gray ARGB pixels.
+     *
+     * Baseline, extended sequential and progressive Huffman JPEGs are
+     * supported, in grayscale or 3-component colour, with any sampling
+     * factors and with restart markers. Arithmetic-coded, lossless,
+     * hierarchical, 12-bit and CMYK files throw.
+     *
+     * @author Anders Kjeldsen
+     * @since 1.0.0
+     */
+    native class JpegLoader {
+        import Am.Lang
+        import Am.IO
+        import Am.Imaging
+
+        /**
+         * Loads a JPEG file and returns it as an ARGB image.
+         *
+         * @param file the JPEG file to read
+         * @return the decoded image, always PixelFormat.ARGB
+         */
+        static fun load(file: File): Image {
+            var loader = new JpegLoader()
+            return loader.loadFromFile(file)
+        }
+
+        private native fun loadFromFile(file: File): Image
+    }
+
+}

@@ -1,0 +1,6 @@
+.DS_Store
+.vscode
+builds
+test-builds
+dependencies
+*.generated.c
