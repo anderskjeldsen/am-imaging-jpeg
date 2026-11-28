@@ -88,7 +88,8 @@ buildTargets:
   - id: amigaos_docker
     platform: amigaos
     dockerBuild:
-      image: amiga-gcc:latest
+      # gcc 13.4.0b; :latest is a different gcc on each machine.
+      image: amiga-gcc:13
       buildPath: /host
   - id: morphos-ppc_docker
     platform: morphos-ppc
